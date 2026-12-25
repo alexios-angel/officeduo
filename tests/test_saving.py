@@ -98,7 +98,8 @@ def test_a_whole_file_does(tmp_path):
     paper = opened(link, whole)
     assert paper.save() == link
     assert link.is_symlink()
-    assert path.stat().st_mode & 0o777 == 0o640
+    if os.name != "nt":
+        assert path.stat().st_mode & 0o777 == 0o640
     assert officeduo.open(path).text == "New"
     assert [p and p.parent for p in paper._opened.session.asked] == [None, tmp_path]
 

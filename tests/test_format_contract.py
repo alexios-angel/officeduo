@@ -16,7 +16,7 @@ WORDS = "Heron in teh bay"
 
 
 def _tides(path):
-    path.write_text(f"04:10 {WORDS}\n\n16:40 low\n")
+    path.write_text(f"04:10 {WORDS}\n\n16:40 low\n", newline="\n")
     return path
 
 

@@ -204,7 +204,8 @@ Two more are only variables, so that a downloaded folder cannot name a program t
   kind of `.docx`, which a program can convert first.
 - **Tested** with LibreOffice 24.2 on Linux, and from WSL with Word, Excel and PowerPoint 16.0 on
   Windows. The promises about documents that you have open yourself are tested with small stand-ins.
-  Nobody has tried officeduo on macOS, or LibreOffice with it on Windows.
+  The tests that need no program also pass on macOS and Windows. Nobody has tried LibreOffice with
+  it there.
 
 Other tools do some things better. To build a long document from nothing, take
 [python-docx](https://python-docx.readthedocs.io), [openpyxl](https://openpyxl.readthedocs.io) or

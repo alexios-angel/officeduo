@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import struct
+import sys
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,8 @@ from officeduo import Docx, Odt, Xlsx
 from officeduo import open as open_file
 from officeduo.errors import OfficeError, SignatureWarning, UnsafeFile
 from officeduo.formats.files import refuse_disguised, write_whole
+
+POSIX = pytest.mark.skipif(os.name == "nt", reason="Windows has no such files and rights")
 
 
 @pytest.fixture
@@ -187,7 +190,8 @@ def test_the_mode_and_the_link_stay(paper, tmp_path):
     document.save()
     assert link.is_symlink()
     assert "the" in Docx(paper).text
-    assert paper.stat().st_mode & 0o777 == 0o640
+    if os.name != "nt":
+        assert paper.stat().st_mode & 0o777 == 0o640
 
 
 def test_a_folder_that_is_missing(paper, tmp_path):
@@ -215,6 +219,7 @@ def test_order_and_compression_stay(paper):
     assert look() == before
 
 
+@POSIX
 def test_what_is_no_file(tmp_path):
     os.mkfifo(tmp_path / "pipe.docx")
     (tmp_path / "folder.docx").mkdir()
@@ -231,6 +236,7 @@ def test_what_is_no_file(tmp_path):
         officeduo.Docx("")
 
 
+@POSIX
 def test_places_that_cannot_be_written(paper, tmp_path):
     document = officeduo.Docx(paper)
     document.replace("teh", "the")
@@ -250,6 +256,7 @@ def test_places_that_cannot_be_written(paper, tmp_path):
     assert paper.read_bytes() == before
 
 
+@pytest.mark.skipif(sys.platform != "linux", reason="other systems have no such names")
 def test_a_name_that_is_not_utf8(paper, tmp_path):
     path = tmp_path / os.fsdecode(b"caf\xe9.docx")
     document = officeduo.open(paper)
@@ -289,7 +296,10 @@ def test_a_program_never_sees_a_file_that_is_refused(paper, tmp_path, monkeypatc
             officeduo.convert(tmp_path / "ent.docx", tmp_path / "a.pdf")
 
 
-@pytest.mark.parametrize("why", ["read-only", "lock of LibreOffice", "lock of Office", "nothing"])
+@pytest.mark.parametrize(
+    "why",
+    [pytest.param("read-only", marks=POSIX), "lock of LibreOffice", "lock of Office", "nothing"],
+)
 def test_a_program_gets_a_copy_when_it_could_not_lock_the_file(paper, tmp_path, monkeypatch, why):
     folder = tmp_path / "there"
     folder.mkdir()
