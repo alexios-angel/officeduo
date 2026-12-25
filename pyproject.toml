@@ -71,5 +71,8 @@ max-statements = 40
 [tool.ty.analysis] # these exist only beside LibreOffice or on Windows
 allowed-unresolved-imports = ["uno", "unohelper", "com.sun.**", "win32com.**", "pythoncom", "pywintypes", "win32file", "win32process"]
 
+[tool.ty.environment] # the tests that need Linux skip themselves on Windows
+python-platform = "linux"
+
 [tool.ty.terminal]
 error-on-warning = true
