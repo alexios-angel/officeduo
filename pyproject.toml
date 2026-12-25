@@ -1,0 +1,75 @@
+[project]
+name = "officeduo"
+version = "0.1.0"
+description = "One Python API for Microsoft Office and LibreOffice: their files, and the programs themselves"
+readme = "README.md"
+license = "Apache-2.0 WITH LLVM-exception"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = ["lxml>=6,<7", "pywin32>=312; sys_platform == 'win32'"]
+keywords = [
+    "docx", "xlsx", "pptx", "odt", "ods", "odp", "libreoffice", "microsoft-office", "tracked-changes",
+]
+
+[project.optional-dependencies]
+images = ["pypdfium2>=5,<6"]
+
+[project.scripts]
+officeduo = "officeduo.cli:main"
+
+[dependency-groups]
+dev = [
+    "officeduo[images]",
+    "openpyxl>=3.1,<4",
+    "pytest>=9",
+    "python-docx>=1.2,<2",
+    "python-pptx>=1.0,<2",
+    "ruff>=0.17",
+    "ty>=0.0.1",
+    "types-lxml>=2026.2",
+    "types-pywin32>=312; sys_platform == 'win32'",
+]
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "--strict-markers --strict-config -m 'not libreoffice and not msoffice and not slow'"
+filterwarnings = ["error"]
+markers = [
+    "libreoffice: starts LibreOffice without a window",
+    "msoffice: starts Microsoft Word, Excel or PowerPoint",
+    "slow: takes much time or memory",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.per-file-target-version]
+"src/officeduo/helper/**" = "py39" # LibreOffice brings its own Python
+
+[tool.ruff.lint]
+select = [
+    "ANN", "ARG", "B", "C90", "D100", "D101", "D102", "D103", "D104", "E", "F", "I",
+    "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PTH", "RUF", "SIM", "UP",
+]
+ignore = ["ANN401"] # Any is right where a foreign library gives it
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 8
+max-statements = 40
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ANN", "ARG", "D"]
+
+[tool.ty.analysis] # these exist only beside LibreOffice or on Windows
+allowed-unresolved-imports = ["uno", "unohelper", "com.sun.**", "win32com.**", "pythoncom", "pywintypes", "win32file", "win32process"]
+
+[tool.ty.terminal]
+error-on-warning = true
